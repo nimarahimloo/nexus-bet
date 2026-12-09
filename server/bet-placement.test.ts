@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { placeBet } from "./db";
 
@@ -63,5 +64,32 @@ describe("bet placement guards", () => {
         ],
       })
     ).rejects.toThrow("MARKET_UNAVAILABLE");
+  });
+
+  it("refuses a stake below the 1 USDT minimum", async () => {
+    await expect(
+      placeBet({ userId: 1, stake: 0.99, selections: [selection] })
+    ).rejects.toThrow("INVALID_STAKE");
+  });
+
+  it("refuses two outcomes of the same match in one ticket", async () => {
+    await expect(
+      placeBet({
+        userId: 1,
+        stake: 10,
+        selections: [
+          selection,
+          { ...selection, id: "1234567-X", market: "مساوی" },
+        ],
+      })
+    ).rejects.toThrow("DUPLICATE_SELECTION");
+    await expect(
+      placeBet({ userId: 1, stake: 10, selections: [selection, selection] })
+    ).rejects.toThrow("DUPLICATE_SELECTION");
+  });
+
+  it("debits only the wallet of the ticket's own currency", () => {
+    const db = readFileSync(new URL("./db/bets.ts", import.meta.url), "utf8");
+    expect(db).toContain("eq(wallets.currency, currency)");
   });
 });

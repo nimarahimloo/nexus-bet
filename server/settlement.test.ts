@@ -209,6 +209,31 @@ describe("ticket outcome for accumulators", () => {
   it("stays pending with no selections", () => {
     expect(settleBetOutcome([], results)).toBe("pending");
   });
+
+  it("keeps a ticket pending while a void leg waits on an unresolved leg", () => {
+    const withVoid = new Map(results);
+    withVoid.set("444", {
+      fixtureId: "444",
+      state: "void",
+      homeGoals: null,
+      awayGoals: null,
+    });
+    expect(
+      settleBetOutcome(
+        [selection("444-۱", "برد میزبان"), selection("999-۱", "برد میزبان")],
+        withVoid
+      )
+    ).toBe("pending");
+  });
+
+  it("settles a ticket as lost even while another leg is unresolved", () => {
+    expect(
+      settleBetOutcome(
+        [selection("222-۱", "برد میزبان"), selection("999-۱", "برد میزبان")],
+        results
+      )
+    ).toBe("lost");
+  });
 });
 
 describe("ledger arithmetic", () => {

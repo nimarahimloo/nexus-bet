@@ -157,6 +157,8 @@ const betErrorMessages: Record<string, string> = {
   INVALID_STAKE: "مبلغ شرط معتبر نیست.",
   EMPTY_SELECTIONS: "حداقل یک انتخاب لازم است.",
   TOO_MANY_SELECTIONS: "تعداد انتخاب‌ها بیش از حد مجاز است.",
+  DUPLICATE_SELECTION:
+    "هر مسابقه فقط می‌تواند یک انتخاب در بلیت داشته باشد.",
   DATABASE_UNAVAILABLE: "سرویس موقتاً در دسترس نیست.",
 };
 

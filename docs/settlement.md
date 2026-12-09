@@ -14,7 +14,8 @@ How a pending ticket becomes `won`, `lost` or `void`, and how the money follows 
 ## Rules (v1)
 
 - **Markets:** only 1X2 (home / draw / away) is settleable. A selection is mapped by its id suffix (`۱`, `X`, `۲`, `1`, `2`) or, failing that, by the Persian market name (`برد میزبان` / `مساوی` / `برد مهمان`). Any other market stays `pending` — the system never guesses.
-- **Accumulator:** one lost leg loses the ticket; otherwise a `void` leg refunds the whole ticket; every leg must win to win. (No partial-odds recalculation in v1 — that is a product decision, not a bug.)
+- **Accumulator:** one lost leg loses the ticket; a ticket with any unresolved leg stays pending, even beside a `void` leg; otherwise a `void` leg refunds the whole ticket; every leg must win to win. (No partial-odds recalculation in v1 — that is a product decision, not a bug.)
+- **One outcome per match:** a ticket may hold only one selection per fixture; a duplicate is refused with `DUPLICATE_SELECTION`.
 - **Void sources:** the provider reports `PST`, `CANC`, `ABD`, `AWD`, `WO`. `SUSP` and unknown statuses stay `pending`.
 - **Unresolved fixtures** (live, scheduled, API error, missing key) leave the ticket pending; it is retried on the next run.
 - **Preview fixtures** (`preview-*`, `demo-*`) are never settled.

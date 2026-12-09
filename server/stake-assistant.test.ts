@@ -30,6 +30,28 @@ describe("Smart Stake Assistant", () => {
     expect(suggestion.potentialReturn).toBe(0);
   });
 
+  it("never suggests a stake below the 1 USDT ticket minimum", () => {
+    const suggestion = calculateStakeSuggestion({
+      availableBalance: 50,
+      lockedBalance: 0,
+      combinedOdds: 2,
+      profile: "balanced",
+    });
+    expect(suggestion.maxStake).toBe(1);
+    expect(suggestion.suggestedStake).toBe(1);
+  });
+
+  it("suggests nothing when the profile cap is under the ticket minimum", () => {
+    const suggestion = calculateStakeSuggestion({
+      availableBalance: 50,
+      lockedBalance: 0,
+      combinedOdds: 2,
+      profile: "conservative",
+    });
+    expect(suggestion.maxStake).toBe(0.5);
+    expect(suggestion.suggestedStake).toBe(0);
+  });
+
   it("normalizes unknown persisted values to the safe balanced profile", () => {
     expect(normalizeRiskProfile("unknown")).toBe("balanced");
     expect(normalizeRiskProfile("conservative")).toBe("conservative");

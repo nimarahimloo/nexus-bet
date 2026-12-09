@@ -68,6 +68,10 @@ export async function placeBet(input: PlaceBetInput) {
       throw new Error("MARKET_UNAVAILABLE");
     return { selection, fixtureId, code };
   });
+  // One outcome per match: two legs on the same fixture would compound odds on
+  // a single event, which is not a real accumulator.
+  if (new Set(resolved.map(item => item.fixtureId)).size !== resolved.length)
+    throw new Error("DUPLICATE_SELECTION");
 
   const db = await getDb();
   if (!db) throw new Error("DATABASE_UNAVAILABLE");
@@ -144,6 +148,7 @@ export async function placeBet(input: PlaceBetInput) {
       .where(
         and(
           eq(wallets.userId, input.userId),
+          eq(wallets.currency, currency),
           gte(wallets.availableBalance, input.stake.toFixed(6))
         )
       );

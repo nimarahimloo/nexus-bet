@@ -119,9 +119,10 @@ export function selectionOutcome(
 /**
  * Ticket-level outcome for an accumulator:
  * - one losing leg loses the ticket, regardless of the rest
+ * - anything unresolved keeps it pending, even beside a void leg: a refund must
+ *   wait until a later leg that is still open has been decided
  * - otherwise a void leg refunds the whole ticket (no partial-odds maths in v1)
  * - all legs won wins the ticket
- * - anything unresolved keeps it pending
  */
 export function settleBetOutcome(
   selections: SettleableSelection[],
@@ -135,9 +136,9 @@ export function settleBetOutcome(
     )
   );
   if (outcomes.includes("lost")) return "lost";
+  if (outcomes.includes("pending")) return "pending";
   if (outcomes.includes("void")) return "void";
-  if (outcomes.every(outcome => outcome === "won")) return "won";
-  return "pending";
+  return "won";
 }
 
 /**

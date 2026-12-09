@@ -38,9 +38,16 @@ export function calculateStakeSuggestion(input: StakeSuggestionInput) {
   const maxStake = Number(
     Math.min(available, available * config.maxBankrollShare).toFixed(2)
   );
-  const suggestedStake = Number(
-    Math.min(maxStake, Math.max(0, available * config.floorShare)).toFixed(2)
-  );
+  // A ticket cannot take less than 1 USDT, so a suggestion below that would be
+  // refused when applied. When the cap is under 1, there is no suggestion.
+  const suggestedStake =
+    maxStake >= 1
+      ? Number(
+          Math.min(maxStake, Math.max(1, available * config.floorShare)).toFixed(
+            2
+          )
+        )
+      : 0;
   const potentialReturn = Number((suggestedStake * odds).toFixed(2));
   return {
     profile: input.profile,
