@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+.git
+.env
+.pnpm-store
+scratchpad
+.antigravity
+attached_assets
